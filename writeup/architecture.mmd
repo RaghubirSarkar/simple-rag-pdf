@@ -1,0 +1,17 @@
+flowchart TD
+    subgraph Ingestion Pipeline
+        A[PDF Financial Reports] --> B[Load with PyPDFLoader]
+        B --> C[Split into Chunks<br/>RecursiveCharacterTextSplitter]
+        C --> D[Generate Embeddings<br/>OpenAI text-embedding-ada-002]
+        D --> E[(FAISS Vector Store)]
+    end
+
+    subgraph Retrieval Pipeline
+        F[User Question] --> G[Embed Query<br/>OpenAI Embeddings]
+        G --> H[Similarity Search]
+        E --> H
+        H --> I[Relevant Chunks + Metadata]
+        I --> J[LLM with Financial-Analyst<br/>System Prompt<br/>gpt-4o]
+        F --> J
+        J --> K[Grounded Answer + Source Citations]
+    end
